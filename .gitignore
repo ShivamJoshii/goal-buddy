@@ -40,8 +40,8 @@ yarn-error.*
 /ios
 /android
 
-.env
 dist/
 functions/lib/
 functions/node_modules/
 *.log
+.firebase/
