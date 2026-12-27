@@ -36,5 +36,20 @@
     "providers": {
       "anonymous": true
     }
+  },
+  "hosting": {
+    "site": "goal-buddy-33657",
+    "public": "dist",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
   }
 }
