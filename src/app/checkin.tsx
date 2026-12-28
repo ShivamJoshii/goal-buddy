@@ -40,7 +40,7 @@ export default function Checkin() {
     <Screen
       footer={
         <>
-          <Button label={copy.checkin.post} onPress={post} disabled={busy || !photoUri || note.trim().length < 2} />
+          <Button label={copy.checkin.post} onPress={post} busy={busy} disabled={!photoUri || note.trim().length < 2} />
           <Button label={copy.common.back} kind="quiet" onPress={() => router.back()} />
         </>
       }>

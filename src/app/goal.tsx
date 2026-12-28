@@ -20,6 +20,7 @@ export default function GoalBuilder() {
   const [witnessId, setWitnessId] = useState<string | null>(null);
   const [published, setPublished] = useState(false);
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
   if (!db) return null;
   const others = db.members.filter((m) => m.id !== db.meId);
@@ -38,6 +39,7 @@ export default function GoalBuilder() {
       : true;
 
   async function publish() {
+    setBusy(true);
     try {
       await run((s) => s.publishGoal({ ...a, witnessId }));
       setPublished(true);
@@ -45,6 +47,8 @@ export default function GoalBuilder() {
       setTimeout(feel.thud, 380);
     } catch (e: any) {
       setError(e.message);
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -57,7 +61,7 @@ export default function GoalBuilder() {
             <Button label={copy.common.done} onPress={() => router.replace('/board')} />
           ) : (
             <>
-              <Button label={copy.goal.publish} onPress={publish} />
+              <Button label={copy.goal.publish} onPress={publish} busy={busy} />
               <Button label={copy.common.back} kind="quiet" onPress={() => setAt(at - 1)} />
             </>
           )

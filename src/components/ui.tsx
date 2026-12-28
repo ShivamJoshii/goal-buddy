@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import {
+  ActivityIndicator,
   Animated,
   Easing,
   Pressable,
@@ -51,12 +52,15 @@ export function Button({
   onPress,
   kind = 'primary',
   disabled,
+  busy,
   style,
 }: {
   label: string;
   onPress: () => void;
   kind?: 'primary' | 'ghost' | 'nope' | 'quiet';
   disabled?: boolean;
+  // Shows a spinner and ignores taps while something is being sent.
+  busy?: boolean;
   style?: ViewStyle;
 }) {
   const bg = kind === 'primary' ? c.accent : kind === 'nope' ? c.nope : kind === 'ghost' ? c.cardAlt : 'transparent';
@@ -66,7 +70,7 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      disabled={disabled}
+      disabled={disabled || busy}
       onPressIn={() => to(1)}
       onPressOut={() => to(0)}
       onPress={() => {
@@ -80,7 +84,7 @@ export function Button({
           { backgroundColor: bg, opacity: disabled ? 0.35 : 1, transform: [{ scale: press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.95] }) }] },
           style?.minHeight ? { minHeight: style.minHeight } : null,
         ]}>
-        <Text style={[s.buttonText, { color: fg }]}>{label}</Text>
+        {busy ? <ActivityIndicator color={fg} /> : <Text style={[s.buttonText, { color: fg }]}>{label}</Text>}
       </Animated.View>
     </Pressable>
   );
@@ -138,6 +142,27 @@ export function Dots({ count, at }: { count: number; at: number }) {
       {Array.from({ length: count }).map((_, i) => (
         <View key={i} style={{ height: 5, flex: 1, borderRadius: 3, backgroundColor: i <= at ? c.accent : c.line }} />
       ))}
+    </View>
+  );
+}
+
+// Season progress: one bar per week, filled up to the current one.
+export function Weeks({ total, at }: { total: number; at: number }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: 6 }}>
+      {Array.from({ length: total }).map((_, i) => (
+        <View key={i} style={{ height: 6, flex: 1, borderRadius: 3, backgroundColor: i < at - 1 ? c.accent : i === at - 1 ? c.text : c.line }} />
+      ))}
+    </View>
+  );
+}
+
+// One number with a small label under it.
+export function Stat({ value, label }: { value: React.ReactNode; label: string }) {
+  return (
+    <View style={{ flex: 1, alignItems: 'center', gap: 4 }}>
+      {typeof value === 'string' ? <Text style={[s.title, { fontSize: 26 }]}>{value}</Text> : <View style={{ height: 32, justifyContent: 'center' }}>{value}</View>}
+      <Text style={s.label}>{label}</Text>
     </View>
   );
 }

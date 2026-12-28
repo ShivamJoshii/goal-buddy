@@ -12,13 +12,17 @@ export default function Join() {
   const [name, setName] = useState('');
   const [emoji, setEmoji] = useState(EMOJIS[3]);
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
   async function go() {
+    setBusy(true);
+    setError('');
     try {
       await run((s) => s.joinSquad({ code: code.trim().toUpperCase(), name: name.trim(), emoji }));
       router.replace('/goal');
     } catch (e: any) {
       setError(e.message);
+      setBusy(false);
     }
   }
 
@@ -26,7 +30,7 @@ export default function Join() {
     <Screen
       footer={
         <>
-          <Button label="Join the squad" onPress={go} disabled={code.trim().length < 4 || !name.trim()} />
+          <Button label="Join the squad" onPress={go} busy={busy} disabled={code.trim().length < 4 || !name.trim()} />
           <Button label={copy.common.back} kind="quiet" onPress={() => router.back()} />
         </>
       }>

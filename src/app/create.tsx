@@ -54,7 +54,7 @@ export default function Create() {
     <Screen
       footer={
         <>
-          <Button label={copy.common.next} onPress={next} disabled={!ok || busy} />
+          <Button label={copy.common.next} onPress={next} busy={busy} disabled={!ok} />
           <Button label={copy.common.back} kind="quiet" onPress={() => (step === 0 ? router.back() : setStep(step - 1))} />
         </>
       }>
