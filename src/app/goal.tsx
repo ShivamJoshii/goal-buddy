@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { Confetti, Drop, feel } from '@/components/motion';
 import { Avatar, Body, Button, Card, Dots, Field, Label, Screen, Stamp, Title } from '@/components/ui';
 import { copy } from '@/config/copy';
 import { flags } from '@/config/flags';
@@ -40,6 +41,8 @@ export default function GoalBuilder() {
     try {
       await run((s) => s.publishGoal({ ...a, witnessId }));
       setPublished(true);
+      // The buzz lands with the stamp.
+      setTimeout(feel.thud, 380);
     } catch (e: any) {
       setError(e.message);
     }
@@ -48,6 +51,7 @@ export default function GoalBuilder() {
   if (at === reviewAt) {
     return (
       <Screen
+        overlay={<Confetti fire={published} />}
         footer={
           published ? (
             <Button label={copy.common.done} onPress={() => router.replace('/board')} />
@@ -69,8 +73,10 @@ export default function GoalBuilder() {
           <>
             <Body dim>{copy.goal.published}</Body>
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-              {others.map((m) => (
-                <Avatar key={m.id} emoji={m.emoji} size={38} />
+              {others.map((m, i) => (
+                <Drop key={m.id} delay={500 + i * 140}>
+                  <Avatar emoji={m.emoji} size={38} />
+                </Drop>
               ))}
               <Body small dim>{copy.board.watching(others.length)}</Body>
             </View>

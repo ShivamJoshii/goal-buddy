@@ -5,6 +5,8 @@ export const copy = {
   welcome: {
     start: 'Start a squad',
     join: 'Join with a code',
+    sample: 'I will go to the gym 3 times a week for 4 weeks.',
+    sampleStamp: 'LOCKED IN',
     how: [
       'Everyone makes one promise.',
       'Post proof every week.',
@@ -77,6 +79,7 @@ export const copy = {
     change: 'Change photo',
     notePh: 'One sentence about this week',
     post: 'Send to the squad',
+    failed: 'That didn\u2019t send. Check your connection and try again.',
   },
   vote: {
     title: 'Legit or nope?',
@@ -90,6 +93,7 @@ export const copy = {
     toast: 'Toast',
     next: 'Back to the squad',
     seasonDone: 'See the season recap',
+    back: 'BACK IN',
   },
   recap: {
     title: 'Season finished',

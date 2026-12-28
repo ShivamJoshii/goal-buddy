@@ -13,10 +13,12 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '@/config/theme';
+import { Shake, feel, native } from './motion';
 
 const c = theme.color;
 
-export function Screen({ children, footer }: { children: React.ReactNode; footer?: React.ReactNode }) {
+// `overlay` sits on top of everything and ignores touches (confetti goes there).
+export function Screen({ children, footer, overlay }: { children: React.ReactNode; footer?: React.ReactNode; overlay?: React.ReactNode }) {
   return (
     <SafeAreaView style={s.safe}>
       <View style={s.frame}>
@@ -24,6 +26,7 @@ export function Screen({ children, footer }: { children: React.ReactNode; footer
           {children}
         </ScrollView>
         {footer ? <View style={s.footer}>{footer}</View> : null}
+        {overlay}
       </View>
     </SafeAreaView>
   );
@@ -58,17 +61,27 @@ export function Button({
 }) {
   const bg = kind === 'primary' ? c.accent : kind === 'nope' ? c.nope : kind === 'ghost' ? c.cardAlt : 'transparent';
   const fg = kind === 'primary' ? c.onAccent : kind === 'quiet' ? c.dim : c.text;
+  const press = useRef(new Animated.Value(0)).current;
+  const to = (v: number) => Animated.spring(press, { toValue: v, useNativeDriver: native, speed: 40, bounciness: 10 }).start();
   return (
     <Pressable
       accessibilityRole="button"
       disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => [
-        s.button,
-        { backgroundColor: bg, opacity: disabled ? 0.35 : pressed ? 0.8 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] },
-        style,
-      ]}>
-      <Text style={[s.buttonText, { color: fg }]}>{label}</Text>
+      onPressIn={() => to(1)}
+      onPressOut={() => to(0)}
+      onPress={() => {
+        feel.tap();
+        onPress();
+      }}
+      style={style}>
+      <Animated.View
+        style={[
+          s.button,
+          { backgroundColor: bg, opacity: disabled ? 0.35 : 1, transform: [{ scale: press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.95] }) }] },
+          style?.minHeight ? { minHeight: style.minHeight } : null,
+        ]}>
+        <Text style={[s.buttonText, { color: fg }]}>{label}</Text>
+      </Animated.View>
     </Pressable>
   );
 }
@@ -89,15 +102,24 @@ export function Avatar({ emoji, size = 44, out }: { emoji: string; size?: number
   );
 }
 
+// Hearts shake when one is lost.
 export function Lives({ lives, total }: { lives: number; total: number }) {
+  const prev = useRef(lives);
+  const [lost, setLost] = React.useState(0);
+  useEffect(() => {
+    if (lives < prev.current) setLost((n) => n + 1);
+    prev.current = lives;
+  }, [lives]);
   return (
-    <View style={{ flexDirection: 'row', gap: 2 }}>
-      {Array.from({ length: total }).map((_, i) => (
-        <Text key={i} style={{ fontSize: 15, opacity: i < lives ? 1 : 0.2 }}>
-          {i < lives ? '❤️' : '🖤'}
-        </Text>
-      ))}
-    </View>
+    <Shake trigger={lost}>
+      <View style={{ flexDirection: 'row', gap: 2 }}>
+        {Array.from({ length: total }).map((_, i) => (
+          <Text key={i} style={{ fontSize: 15, opacity: i < lives ? 1 : 0.2 }}>
+            {i < lives ? '❤️' : '🖤'}
+          </Text>
+        ))}
+      </View>
+    </Shake>
   );
 }
 
@@ -129,7 +151,7 @@ export function Stamp({ label, show }: { label: string; show: boolean }) {
       toValue: 1,
       duration: theme.motion.stamp,
       easing: Easing.out(Easing.back(2.2)),
-      useNativeDriver: true,
+      useNativeDriver: native,
     }).start();
   }, [show, v]);
   if (!show) return null;
@@ -151,7 +173,7 @@ export function Stamp({ label, show }: { label: string; show: boolean }) {
 export function Rise({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.timing(v, { toValue: 1, duration: 380, delay, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    Animated.timing(v, { toValue: 1, duration: 380, delay, easing: Easing.out(Easing.cubic), useNativeDriver: native }).start();
   }, [v, delay]);
   return (
     <Animated.View style={{ opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }] }}>

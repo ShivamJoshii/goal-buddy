@@ -1,5 +1,6 @@
 import { Redirect, router } from 'expo-router';
 import { Pressable, View } from 'react-native';
+import { Pop, Pulse, useCount } from '@/components/motion';
 import { Avatar, Body, Button, Card, Label, Lives, Pill, Rise, Screen, Title } from '@/components/ui';
 import { copy } from '@/config/copy';
 import { flags } from '@/config/flags';
@@ -44,12 +45,14 @@ export default function Board() {
       </Card>
 
       {toVote.length > 0 && (
-        <Pressable onPress={() => router.push('/vote')}>
-          <Card style={{ backgroundColor: theme.color.accent, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Body style={{ color: theme.color.onAccent, fontWeight: '800' }}>{copy.board.votesWaiting(toVote.length)}</Body>
-            <Body style={{ color: theme.color.onAccent, fontWeight: '900' }}>→</Body>
-          </Card>
-        </Pressable>
+        <Pulse>
+          <Pressable onPress={() => router.push('/vote')}>
+            <Card style={{ backgroundColor: theme.color.accent, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Body style={{ color: theme.color.onAccent, fontWeight: '800' }}>{copy.board.votesWaiting(toVote.length)}</Body>
+              <Body style={{ color: theme.color.onAccent, fontWeight: '900' }}>→</Body>
+            </Card>
+          </Pressable>
+        </Pulse>
       )}
 
       <Label>{copy.board.myGoals}</Label>
@@ -65,10 +68,12 @@ export default function Board() {
             {!c ? (
               <Button label={copy.board.checkIn} onPress={() => router.push({ pathname: '/checkin', params: { goalId: g.id } })} style={{ minHeight: 50 }} />
             ) : (
-              <Pill
-                label={(c.result === 'legit' ? copy.board.accepted : c.result === 'nope' ? copy.board.rejected : copy.board.posted).toUpperCase()}
-                tone={c.result === 'legit' ? 'accent' : c.result === 'nope' ? 'nope' : 'gold'}
-              />
+              <Pop key={c.result} big style={{ alignSelf: 'flex-start' }}>
+                <Pill
+                  label={(c.result === 'legit' ? copy.board.accepted : c.result === 'nope' ? copy.board.rejected : copy.board.posted).toUpperCase()}
+                  tone={c.result === 'legit' ? 'accent' : c.result === 'nope' ? 'nope' : 'gold'}
+                />
+              </Pop>
             )}
           </Card>
         );
@@ -94,7 +99,7 @@ export default function Board() {
                   </Body>
                   {m.status === 'out' ? <Pill label={copy.board.out} tone="nope" /> : <Lives lives={m.lives} total={rules.startingLives} />}
                 </View>
-                <Title size="h2">{String(m.points)}</Title>
+                <Points value={m.points} />
               </View>
               {goal && m.id !== db.meId ? (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -124,4 +129,9 @@ export default function Board() {
       )}
     </Screen>
   );
+}
+
+// Points tick up to their new value instead of jumping.
+function Points({ value }: { value: number }) {
+  return <Title size="h2">{String(useCount(value))}</Title>;
 }

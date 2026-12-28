@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { Image, View } from 'react-native';
+import { Confetti, Pop } from '@/components/motion';
 import { Avatar, Body, Button, Card, Label, Lives, Rise, Screen, Title } from '@/components/ui';
 import { copy } from '@/config/copy';
 import { rules } from '@/config/rules';
@@ -16,6 +17,7 @@ export default function Recap() {
 
   return (
     <Screen
+      overlay={<Confetti fire={order[0].id === db.meId} count={60} />}
       footer={
         <Button
           label={copy.recap.again}
@@ -40,7 +42,11 @@ export default function Recap() {
       {order.map((m, i) => (
         <Rise key={m.id} delay={i * 90}>
           <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <Body style={{ fontWeight: '900', width: 26 }}>{i === 0 ? '🏆' : String(i + 1)}</Body>
+            {i === 0 ? (
+              <Pop big delay={500} style={{ width: 26 }}><Body style={{ fontWeight: '900' }}>🏆</Body></Pop>
+            ) : (
+              <Body style={{ fontWeight: '900', width: 26 }}>{String(i + 1)}</Body>
+            )}
             <Avatar emoji={m.emoji} out={m.status === 'out'} />
             <View style={{ flex: 1 }}>
               <Body style={{ fontWeight: '800' }}>{m.name}</Body>
